@@ -1,0 +1,150 @@
+# 工程
+1. Teleport Enterprise Demoを申請する
+1. モジュール類の取得
+1. Auth/Proxyの構成
+1. Nodeの追加
+1. Trusted Clusterの構成
+
+# 1. Teleport Enterprise Demoを申請する
+[こちらのページ](https://gravitational.com/demo)から申請します。
+
+# 2. モジュール類の取得
+## 2-1. モジュールファイルの取得
+ソースコードは、[こちらのページ](https://github.com/gravitational/teleport/releases)からダウンロードできます。
+バイナリバッケージは、`https://get.gravitational.com/teleport/{{teleport_version}}/teleport-ent-v{{teleport_version}}-linux-amd64-bin.tar.gz`のURLから取得できます。
+* [v3.0.1](https://get.gravitational.com/teleport/3.0.1/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz)
+## 2-2. license.pemの取得
+Teleport Enterprise Demoの申請によって払い出された管理ページからダウンロードできます。
+
+# 3. Auth/Proxyの構成
+本項では、Auth機能とProxy機能を同居させたサーバの構成について記載します。
+ログは、DynamoDBとs3に出力する方式とします。
+## 3-0. 事前準備
+以下を用意しておきます。
+
+- 自身が制御可能なドメイン
+- Auth/Proxy用のAレコード
+- Auth/Proxy用のAレコードに対応した、SSL証明書(cert.pem)
+- SSL証明書のCSRを作成するのに用いた秘密鍵(private.pem)
+
+## 3-1. インスタンス要件
+Publicサブネットにインスタンスを起動します。
+
+利用AMI
+* debian-stretch-hvm-x86_64-gp2-2018-08-14-82175-572488bb-fc09-4638-8628-e1e1d26436f4-ami-00bbb68c7e6ca73ce.4 (ami-0b47ed98608f1b8a4)
+
+## 3-2. IAMポリシーの作成
+IAMポリシーのリンクを貼る
+
+## 3-3. インスタンスプロファイルの作成とアタッチ
+インスタンスプロファイルを作成し、3-2で作成したIAMポリシーをアタッチする。
+
+3-1で作成したインスタンスにアタッチする。
+
+## 3-４. モジュールを配置する
+2-1でダウンロードしたモジュールをインスタンスに配置する
+```
+$ cd /tmp/
+$ curl -O https://get.gravitational.com/teleport/3.0.1/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz
+$ tar zxvf /tmp/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz
+$ sudo cp teleport-ent/teleport /usr/local/bin/
+$ sudo cp teleport-ent/tctl /usr/local/bin/
+```
+
+2-2で取得したlicense.pemを配置する
+- 当該ファイルは、scp等を用いてインスタンスの`/tmp/`にアップロードしていることとする
+
+```
+$ sudo mkdir /var/lib/teleport/
+$ sudo cp /tmp/license.pem /var/lib/teleport/
+```
+
+3-0で用意したSSL証明書を配置する
+- 当該ファイルは、scp等を用いてインスタンスの`/tmp/`にアップロードしていることとする
+- 拡張子は`.pem`にすること
+
+```
+$ sudo cp /tmp/cert.pem /var/lib/teleport/
+$ sudo cp /tmp/private.pem /var/lib/teleport/
+```
+
+## 3-5. teleport.yamlの作成
+```
+$ sudo vi /etc/teleport.yaml
+```
+```
+teleport:
+  nodename: ip-10-0-155-112.ap-northeast-1.compute.internal　　　　　　　　　　　　　　　　　　　### インスタンスの値
+  advertise_ip: 10.0.155.112　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### インスタンスの値
+  log:
+    output: stderr
+    severity: DEBUG
+
+  data_dir: /var/lib/teleport
+  storage:
+    type: dynamodb
+    region: ap-northeast-1　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
+    table_name: cn-teleport                                          ### 任意の値に設定
+    audit_table_name: cn-teleport-events　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
+    audit_sessions_uri: s3://cn-teleport.cloudnative.co.jp/records　　　　　　### 任意の値に設定
+
+auth_service:
+  enabled: yes
+  listen_addr: 0.0.0.0:3025
+  license_file: /var/lib/teleport/license.pem
+
+  authentication:
+    type: local
+    second_factor: off
+    u2f:
+      app_id: https://localhost:3080
+      facets:
+      - https://localhost:3080
+
+  cluster_name: cloudnative　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
+
+  tokens:
+  - "proxy,node:sudachi-kawaii"　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
+
+ssh_service:
+  enabled: no
+
+proxy_service:
+  enabled: yes
+  listen_addr: 0.0.0.0:3023
+  tunnel_listen_addr: 0.0.0.0:3080
+  web_listen_addr: 0.0.0.0:3080
+  public_addr: cn-teleport.cloudnative.co.jp:443　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　 ### 3.0で用意したAレコードに設定
+  https_cert_file: /var/lib/teleport/cert.pem
+  https_key_file: /var/lib/teleport/private.pem
+```
+
+## 3-６. teleport.serviceの登録
+```
+$ sudo vi /etc/systemd/system/teleport.service
+```
+```
+[Unit]
+Description=Teleport SSH Service
+After=network.target
+
+[Service]
+Type=simple
+Restart=on-failure
+ExecStart=/usr/local/bin/teleport start --config=/etc/teleport.yaml --diag-addr=127.0.0.1:3434 --pid-file=/var/run/teleport/teleport.pid -d
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/var/run/teleport.pid
+
+[Install]
+WantedBy=multi-user.target
+```
+
+systemctlへ登録
+```
+$ sudo systemctl daemon-reload
+$ sudo systemctl enable teleport
+$ sudo systemctl start teleport
+```
+
+# 4. Nodeの追加
+# 5. Trusted Clusterの構成

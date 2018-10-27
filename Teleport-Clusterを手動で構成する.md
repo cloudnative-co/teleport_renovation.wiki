@@ -1,5 +1,6 @@
 # はじめに
-本稿は、Teleport Enterpriseを用いて、Teleport Cluster(Auth/proxy,Nodeの最低限の集合体)を構成する手順である。
+本稿は、Teleport Enterpriseを用いて、Teleport Cluster(Auth/proxy,Nodeの最低限の集合体)を最低限のサーバーで構成する手順である。
+推奨構成としては、マイクロサービスとして構成しているため、複数台に分ける構成となる。
 
 本手順を実行することで、以下のような構成が作成できる。
 
@@ -9,7 +10,7 @@
 本手順を行うに際して、以下前提を満たすこと
 
 * Teleport Clusterを配置するVPC,サブネットが構成済みであること
-* Privateサブネットは、NAT Gatewayにルーティングされる等して、インターネットへ疎通可能な状態になっていること
+* Protectedサブネットは、NAT Gatewayにルーティングされる等して、インターネットへ疎通可能な状態になっていること
 
 # 工程
 1. Teleport Enterprise Demoを申請する
@@ -28,15 +29,17 @@
 * [v3.0.1](https://get.gravitational.com/teleport/3.0.1/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz)
 ## 2-2. license.pemの取得
 Teleport Enterprise Demoの申請によって払い出された管理ページからダウンロードできる。
+[Teleport Demo](https://gravitational.com/teleport/demo/)
 
 # 3. Auth/Proxyの構成
 本項では、Auth機能とProxy機能を同居させたサーバの構成について記載する。
-ログは、DynamoDBとs3に出力する方式とする。
+DynamoDBをKVSとして、コンソールの録画データなどはS3に出力する方式とする。
+
 ## 3-0. 事前準備
 事前に以下を用意しておくこと。
 
-- 自身が制御可能なドメイン
-- Auth/Proxy用のAレコード
+- ドメインの取得とRoute53での管理
+- Auth/Proxy用のAレコード設定
 - Auth/Proxy用のAレコードに対応した、SSL証明書(cert.pem)
 - SSL証明書のCSRを作成するのに用いた秘密鍵(private.pem)
 

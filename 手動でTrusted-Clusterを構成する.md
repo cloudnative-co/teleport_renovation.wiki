@@ -12,8 +12,8 @@ Trusted Clusterを理解する上での留意点を以下に示す。
 
 * Trusted Clusterは相互接続ではなく、一方向接続である。
 * どちらかのTrusted Clusterを主とし、もう片方のTrusted Clusterを従として連結する。
-* 主のTrusted Clusterから、従のTrusted Cluster配下のNodeへ接続することができる。
-* 従のTrusted Clusterから、主のTrusted Cluster配下のNodeへ`接続することはできない。`
+* 主のTeleport Clusterから、従のTrusted Cluster配下のNodeへ接続することができる。
+* 従のTeleport Clusterから、主のTrusted Cluster配下のNodeへ`接続することはできない。`
 
 # 工程
 1. ネットワーク設定

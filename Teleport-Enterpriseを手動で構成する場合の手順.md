@@ -11,6 +11,7 @@
 # 2. モジュール類の取得
 ## 2-1. モジュールファイルの取得
 ソースコードは、[こちらのページ](https://github.com/gravitational/teleport/releases)からダウンロードできます。
+
 バイナリバッケージは、`https://get.gravitational.com/teleport/{{teleport_version}}/teleport-ent-v{{teleport_version}}-linux-amd64-bin.tar.gz`のURLから取得できます。
 * [v3.0.1](https://get.gravitational.com/teleport/3.0.1/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz)
 ## 2-2. license.pemの取得

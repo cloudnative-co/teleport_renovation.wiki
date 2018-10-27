@@ -163,4 +163,111 @@ $ sudo systemctl start teleport
 ```
 
 # 4. Nodeの追加
+## 4-1. インスタンス要件
+３で構成したAuth/Proxyに疎通可能なサブネットにLinuxインスタンスを起動します。
+
+また、本手順においては、Nodeサーバを配置するサブネットは、インターネット疎通可能な経路を確保されているものとします。
+
+## ４−２. インスタンスプロファイルの作成とアタッチ
+インスタンスプロファイルを作成し、3-2で作成したIAMポリシーのうち、`teleport-node-`のプレフィックスがついているIAMポリシーをアタッチする。
+
+4-1で作成したインスタンスにアタッチする。
+
+## 4-3. セキュリティグループの設定
+各ポートの用途は[こちら](https://gravitational.com/teleport/docs/admin-guide/#ports)を確認
+### Inbound
+| ポート | Source |
+----|---- 
+| ３０２2 | Proxyサーバ |
+
+### Outbound
+制限なし
+
+## 4-4. 証明書の発行
+３で構成したAuthサーバで以下コマンドを実行して、証明書を発行する。
+```
+$ sudo tctl auth export --type=tls > ca.cert
+```
+
+## 4-5. モジュールを配置する
+Nodeサーバで2-1でダウンロードしたモジュールをインスタンスに配置する
+```
+$ cd /tmp/
+$ curl -O https://get.gravitational.com/teleport/3.0.1/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz
+$ tar zxvf /tmp/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz
+$ sudo cp teleport-ent/teleport /usr/local/bin/
+```
+
+4-4で発行した証明書を配置
+* scpで/tmpに配置しているものとする
+```
+$ sudo mkdir -p /var/lib/teleport
+$ sudo cp /tmp/ca.cert /var/lib/teleport/ca.cert
+```
+
+auth_tokenの配置
+* 3-6で設定したteleport.yamlのauth_tokenの値を設定すること
+```
+$ sudo echo "sudachi-kawaii" > /var/lib/teleport/token
+```
+
+## 4-6. teleport.yamlの作成
+```
+$ sudo vi /etc/teleport.yaml
+```
+```
+teleport:
+  auth_token: /var/lib/teleport/token
+  nodename: HOSTNAME             ### Nodeサーバのホスト名に置き換え
+  advertise_ip: xxx.xxx.xxx.xxx  ### Auth/Proxyサーバから到達可能なIPアドレスを設定
+  log:
+    output: stderr
+    severity: DEBUG
+
+  data_dir: /var/lib/teleport
+  auth_servers:
+    - xxx.xxx.xxx.xxx:3025       ### Auth/ProxyサーバのIPアドレスを設定
+
+auth_service:
+  enabled: no
+
+ssh_service:
+  enabled: yes
+  listen_addr: 0.0.0.0:3022
+
+proxy_service:
+  enabled: no
+```
+
+## 4-7. teleport.serviceの登録
+```
+$ sudo vi /etc/systemd/system/teleport.service
+```
+```
+[Unit]
+Description=Teleport SSH Service
+After=network.target
+
+[Service]
+User=root
+Group=adm
+Type=simple
+Restart=always
+RestartSec=5
+ExecStart=/usr/local/bin/teleport start --config=/etc/teleport.yaml --diag-addr=127.0.0.1:3434 --pid-file=/var/run/teleport.pid
+ExecReload=/bin/kill -HUP $MAINPID
+PIDFile=/var/run/teleport.pid
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target
+```
+
+systemctlへ登録
+```
+$ sudo systemctl daemon-reload
+$ sudo systemctl enable teleport
+$ sudo systemctl start teleport
+```
+
 # 5. Trusted Clusterの構成

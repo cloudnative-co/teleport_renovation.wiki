@@ -1,9 +1,14 @@
 # はじめに
 本稿は、Teleport Enterpriseを用いて、Teleport Cluster(Auth/proxy,Nodeの最低限の集合体)を構成する手順である。
 
-本手順を実行することで、以下構成になる。
+本手順を実行することで、以下のような構成が作成できる。
 
-＜図を挿入＞
+![Teleport-minimum.png](https://github.com/cloudnative-co/teleport_renovation/blob/master/Picture/Teleport-minimum.png)
+
+# 前提
+本手順を行うに際して、以下前提を満たすこと
+
+* Teleport Clusterを配置するVPC,サブネットが構成済みであること
 
 # 工程
 1. Teleport Enterprise Demoを申請する
@@ -12,22 +17,22 @@
 1. Nodeの追加
 
 # 1. Teleport Enterprise Demoを申請する
-[こちらのページ](https://gravitational.com/demo)から申請します。
+[こちらのページ](https://gravitational.com/demo)から申請する。
 
 # 2. モジュール類の取得
 ## 2-1. モジュールファイルの取得
-ソースコードは、[こちらのページ](https://github.com/gravitational/teleport/releases)からダウンロードできます。
+ソースコードは、[こちらのページ](https://github.com/gravitational/teleport/releases)からダウンロードできる。
 
-バイナリバッケージは、`https://get.gravitational.com/teleport/{{teleport_version}}/teleport-ent-v{{teleport_version}}-linux-amd64-bin.tar.gz`のURLから取得できます。
+バイナリバッケージは、`https://get.gravitational.com/teleport/{{teleport_version}}/teleport-ent-v{{teleport_version}}-linux-amd64-bin.tar.gz`のURLから取得できる。
 * [v3.0.1](https://get.gravitational.com/teleport/3.0.1/teleport-ent-v3.0.1-linux-amd64-bin.tar.gz)
 ## 2-2. license.pemの取得
-Teleport Enterprise Demoの申請によって払い出された管理ページからダウンロードできます。
+Teleport Enterprise Demoの申請によって払い出された管理ページからダウンロードできる。
 
 # 3. Auth/Proxyの構成
-本項では、Auth機能とProxy機能を同居させたサーバの構成について記載します。
-ログは、DynamoDBとs3に出力する方式とします。
+本項では、Auth機能とProxy機能を同居させたサーバの構成について記載する。
+ログは、DynamoDBとs3に出力する方式とする。
 ## 3-0. 事前準備
-以下を用意しておきます。
+事前に以下を用意しておくこと。
 
 - 自身が制御可能なドメイン
 - Auth/Proxy用のAレコード
@@ -35,13 +40,13 @@ Teleport Enterprise Demoの申請によって払い出された管理ページ�
 - SSL証明書のCSRを作成するのに用いた秘密鍵(private.pem)
 
 ## 3-1. インスタンス要件
-Publicサブネットにインスタンスを起動します。
+Publicサブネットにインスタンスを起動する。
 
 利用AMI
 * debian-stretch-hvm-x86_64-gp2-2018-08-14-82175-572488bb-fc09-4638-8628-e1e1d26436f4-ami-00bbb68c7e6ca73ce.4 (ami-0b47ed98608f1b8a4)
 
 ## 3-2. IAMポリシーの作成
-[こちら](https://github.com/cloudnative-co/teleport_renovation/tree/master/manual-deploy/iam)の各ポリシードキュメントを参考にIAMポリシーを作成します。
+[こちら](https://github.com/cloudnative-co/teleport_renovation/tree/master/manual-deploy/iam)の各ポリシードキュメントを参考にIAMポリシーを作成する。
 
 以下は、実際に構成する環境に合わせて編集する箇所です。
 
@@ -176,9 +181,9 @@ $ sudo tctl users add --roles admin admin
 
 # 4. Nodeの追加
 ## 4-1. インスタンス要件
-３で構成したAuth/Proxyに疎通可能なサブネットにLinuxインスタンスを起動します。
+３で構成したAuth/Proxyに疎通可能なサブネットにLinuxインスタンスを起動する。
 
-また、本手順においては、Nodeサーバを配置するサブネットは、インターネット疎通可能な経路を確保されているものとします。
+また、本手順においては、Nodeサーバを配置するサブネットは、インターネット疎通可能な経路を確保されているものとする。
 
 ## ４−２. インスタンスプロファイルの作成とアタッチ
 インスタンスプロファイルを作成し、3-2で作成したIAMポリシーのうち、`teleport-node-`のプレフィックスがついているIAMポリシーをアタッチする。
@@ -186,7 +191,7 @@ $ sudo tctl users add --roles admin admin
 4-1で作成したインスタンスにアタッチする。
 
 ## 4-3. セキュリティグループの設定
-各ポートの用途は[こちら](https://gravitational.com/teleport/docs/admin-guide/#ports)を確認
+各ポートの用途は[こちら](https://gravitational.com/teleport/docs/admin-guide/#ports)を参照すること
 ### Inbound
 | ポート | Source |
 ----|---- 

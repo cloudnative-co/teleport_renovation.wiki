@@ -4,8 +4,9 @@ FirewallやVPCでネットワークが分割されている場合、各サイト
 本稿では、既存のTeleport Cluster同士をTrusted Clusterで連結する手順を記載する。
 
 本手順を実施することで、以下のような構成になる。
+* 手順の内容はピンクの箇所のみ記載する
 
-＜図を挿入＞
+![Teleport-Trusted-Cluster.png](https://github.com/cloudnative-co/teleport_renovation/blob/master/Picture/Teleport-Trusted-Cluster.png)
 
 Trusted Clusterを理解する上での留意点を以下に示す。
 

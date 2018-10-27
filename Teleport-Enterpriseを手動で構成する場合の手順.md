@@ -47,7 +47,17 @@ Publicサブネットにインスタンスを起動します。
 
 3-1で作成したインスタンスにアタッチする。
 
-## 3-４. モジュールを配置する
+## 3-4. セキュリティグループの設定
+各ポートの用途は[こちら](https://gravitational.com/teleport/docs/admin-guide/#ports)を確認
+### Inbound
+| ポート | Source |
+----|---- 
+| ３０２５ | Nodeサーバ |
+| ３０２３ | 利用者IP |
+| ３０８０ | 利用者IP |
+| ３０８０ | Trusted Clusterに参加してくるProxyサーバ |
+
+## 3-5. モジュールを配置する
 2-1でダウンロードしたモジュールをインスタンスに配置する
 ```
 $ cd /tmp/
@@ -74,7 +84,7 @@ $ sudo cp /tmp/cert.pem /var/lib/teleport/
 $ sudo cp /tmp/private.pem /var/lib/teleport/
 ```
 
-## 3-5. teleport.yamlの作成
+## 3-6. teleport.yamlの作成
 ```
 $ sudo vi /etc/teleport.yaml
 ```
@@ -125,7 +135,7 @@ proxy_service:
   https_key_file: /var/lib/teleport/private.pem
 ```
 
-## 3-６. teleport.serviceの登録
+## 3-7. teleport.serviceの登録
 ```
 $ sudo vi /etc/systemd/system/teleport.service
 ```

@@ -3,7 +3,6 @@
 1. モジュール類の取得
 1. Auth/Proxyの構成
 1. Nodeの追加
-1. Trusted Clusterの構成
 
 # 1. Teleport Enterprise Demoを申請する
 [こちらのページ](https://gravitational.com/demo)から申請します。
@@ -270,5 +269,3 @@ $ sudo systemctl daemon-reload
 $ sudo systemctl enable teleport
 $ sudo systemctl start teleport
 ```
-
-# 5. Trusted Clusterの構成

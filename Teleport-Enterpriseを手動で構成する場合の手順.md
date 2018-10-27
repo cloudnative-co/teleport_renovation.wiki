@@ -1,3 +1,10 @@
+# はじめに
+本稿は、Teleport Enterpriseを用いて、Teleport Cluster(Auth/proxy,Nodeの最低限の集合体)を構成する手順である。
+
+本手順を実行することで、以下構成になる。
+
+＜図を挿入＞
+
 # 工程
 1. Teleport Enterprise Demoを申請する
 1. モジュール類の取得

@@ -118,7 +118,7 @@ auth_service:
 
   authentication:
     type: local
-    second_factor: off
+    second_factor: otp
     u2f:
       app_id: https://localhost:3080
       facets:
@@ -168,6 +168,11 @@ $ sudo systemctl daemon-reload
 $ sudo systemctl enable teleport
 $ sudo systemctl start teleport
 ```
+## 3.8. 管理者ユーザーを登録
+```
+$ sudo tctl users add --roles admin admin
+``` 
+表示されたURLにアクセスして、初期パスワードと二要素認証を設定すること
 
 # 4. Nodeの追加
 ## 4-1. インスタンス要件

@@ -34,10 +34,16 @@ Publicサブネットにインスタンスを起動します。
 * debian-stretch-hvm-x86_64-gp2-2018-08-14-82175-572488bb-fc09-4638-8628-e1e1d26436f4-ami-00bbb68c7e6ca73ce.4 (ami-0b47ed98608f1b8a4)
 
 ## 3-2. IAMポリシーの作成
-IAMポリシーのリンクを貼る
+[こちら](https://github.com/cloudnative-co/teleport_renovation/tree/master/manual-deploy/iam)の各ポリシードキュメントを参考にIAMポリシーを作成します。
+
+以下は、実際に構成する環境に合わせて編集する箇所です。
+
+* REGION
+* AWS-ACCOUT-ID
+* KEY-ID
 
 ## 3-3. インスタンスプロファイルの作成とアタッチ
-インスタンスプロファイルを作成し、3-2で作成したIAMポリシーをアタッチする。
+インスタンスプロファイルを作成し、3-2で作成したIAMポリシーのうち、`teleport-auth-`と`teleport-proxy-`のプレフィックスがついているIAMポリシーをアタッチする。
 
 3-1で作成したインスタンスにアタッチする。
 

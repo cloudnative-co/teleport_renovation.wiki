@@ -90,8 +90,8 @@ $ sudo vi /etc/teleport.yaml
 ```
 ```
 teleport:
-  nodename: ip-10-0-155-112.ap-northeast-1.compute.internal　　　　　　　　　　　　　　　　　　　### インスタンスの値
-  advertise_ip: 10.0.155.112　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### インスタンスの値
+  nodename: ip-10-0-155-112.ap-northeast-1.compute.internal　　### インスタンスの値
+  advertise_ip: 10.0.155.112　　　         ### インスタンスの値
   log:
     output: stderr
     severity: DEBUG
@@ -99,10 +99,10 @@ teleport:
   data_dir: /var/lib/teleport
   storage:
     type: dynamodb
-    region: ap-northeast-1　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
-    table_name: cn-teleport                                          ### 任意の値に設定
-    audit_table_name: cn-teleport-events　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
-    audit_sessions_uri: s3://cn-teleport.cloudnative.co.jp/records　　　　　　### 任意の値に設定
+    region: ap-northeast-1                ### 任意の値に設定
+    table_name: cn-teleport               ### 任意の値に設定
+    audit_table_name: cn-teleport-events　### 任意の値に設定
+    audit_sessions_uri: s3://cn-teleport.cloudnative.co.jp/records　　### 任意の値に設定
 
 auth_service:
   enabled: yes
@@ -117,10 +117,10 @@ auth_service:
       facets:
       - https://localhost:3080
 
-  cluster_name: cloudnative　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
+  cluster_name: cloudnative　　　　　　　   ### 任意の値に設定
 
   tokens:
-  - "proxy,node:sudachi-kawaii"　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　### 任意の値に設定
+  - "proxy,node:sudachi-kawaii"　　　　　　 ### 任意の値に設定
 
 ssh_service:
   enabled: no
@@ -130,7 +130,7 @@ proxy_service:
   listen_addr: 0.0.0.0:3023
   tunnel_listen_addr: 0.0.0.0:3080
   web_listen_addr: 0.0.0.0:3080
-  public_addr: cn-teleport.cloudnative.co.jp:443　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　 ### 3.0で用意したAレコードに設定
+  public_addr: cn-teleport.cloudnative.co.jp:443  ### 3.0で用意したAレコードに設定
   https_cert_file: /var/lib/teleport/cert.pem
   https_key_file: /var/lib/teleport/private.pem
 ```

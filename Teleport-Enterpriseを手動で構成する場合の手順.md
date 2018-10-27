@@ -9,6 +9,7 @@
 本手順を行うに際して、以下前提を満たすこと
 
 * Teleport Clusterを配置するVPC,サブネットが構成済みであること
+* Privateサブネットは、NAT Gatewayにルーティングされる等して、インターネットへ疎通可能な状態になっていること
 
 # 工程
 1. Teleport Enterprise Demoを申請する

@@ -100,6 +100,11 @@ $ sudo cp /tmp/cert.pem /var/lib/teleport/
 $ sudo cp /tmp/private.pem /var/lib/teleport/
 ```
 
+pid配置場所を作成
+```
+$ sudo mkdir /var/run/teleport
+```
+
 ## 3-6. teleport.yamlの作成
 ```
 $ sudo vi /etc/teleport.yaml

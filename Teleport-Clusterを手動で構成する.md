@@ -3,6 +3,7 @@
 推奨構成としては、マイクロサービスとして構成しているため、複数台に分ける構成となる。
 
 本手順を実行することで、以下のような構成が作成できる。
+* DynamoDBとs3は、Auth/proxyが起動するタイミングで作成されるので、事前に用意しておく必要はない
 
 ![Teleport-minimum.png](https://github.com/cloudnative-co/teleport_renovation/blob/master/Picture/Teleport-minimum.png)
 

@@ -104,6 +104,7 @@ $ sudo cp /tmp/private.pem /var/lib/teleport/
 pid配置場所を作成
 ```
 $ sudo mkdir /var/run/teleport
+$ sudo echo "d /var/run/teleport 0755 root root" > /etc/tmpfiles.d/teleport.conf
 ```
 
 ## 3-6. teleport.yamlの作成
